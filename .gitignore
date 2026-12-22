@@ -27,6 +27,9 @@ dist-ssr
 # Init files written by the server
 /config
 
+# Written by scripts/backup.sh
+/backups
+
 # Tests and docs
 coverage
 junit.xml

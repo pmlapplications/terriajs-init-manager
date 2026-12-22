@@ -73,5 +73,6 @@ Published init files are under `/config/`. They are public and are served with
 ## Upgrading
 
 1. Read the [changelog](../changelog.md) for the versions between yours and the new one.
-2. Apply any new database migrations; see [Database](database.md#upgrading-an-existing-database).
-3. Rebuild and restart: `docker compose up --build -d`.
+1. Back up the database and init files: `scripts/backup.sh` (see [Backups](backups.md)).
+1. Apply any new database migrations; see [Database](database.md#upgrading-an-existing-database).
+1. Rebuild and restart: `docker compose up --build -d`.

@@ -22,6 +22,8 @@ All notable changes to TerriaJS Init Manager. The format follows
   file.
 - A **Docs** menu item that shows this documentation inside the app, served by the server at
   `/docs/`. The Docker image now builds the documentation (new `DOCS_DIR` setting).
+- `scripts/backup.sh` backs up the database and published init files of a Docker Compose
+  deployment and deletes old backups. See [Backups](docs/deployment/backups.md) for restoring.
 - Released under the MIT License (see `LICENSE`).
 - A GitHub Actions workflow matching the GitLab CI pipeline: lint, tests, build, docs, GitHub
   Pages and release tag checks.

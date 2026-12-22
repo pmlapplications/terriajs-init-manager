@@ -33,6 +33,7 @@ npm test                                           # needs the database running
 | [User guide](docs/user-guide/catalog.md) | Catalog items, groups, init files, publishing |
 | [Installation](docs/deployment/installation.md) and [configuration](docs/deployment/configuration.md) | Running the app |
 | [Database](docs/deployment/database.md) | Schema and migrations, and upgrading |
+| [Backups](docs/deployment/backups.md) | Backing up and restoring the database and init files |
 | [HTTP API](docs/reference/api.md) | The JSON API |
 | [Development](docs/development/setup.md), [testing](docs/development/testing.md) | Working on the code |
 | [Releasing](docs/development/releasing.md) | Version numbers and making a release |

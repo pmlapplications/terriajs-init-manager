@@ -31,6 +31,7 @@ user-guide/users
 deployment/installation
 deployment/configuration
 deployment/database
+deployment/backups
 ```
 
 ```{toctree}
