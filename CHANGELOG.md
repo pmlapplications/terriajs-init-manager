@@ -33,9 +33,11 @@ All notable changes to TerriaJS Init Manager. The format follows
 - Published init files can no longer be deleted; unpublish them first.
 - The folder the built frontend is served from can be set with `DIST_DIR`.
 - The server logs one line per request, with the client's IP address, so requests show in
-  `docker compose logs`. Set
-  `LOG_REQUESTS=false` to turn it off. Behind a reverse proxy, set `TRUST_PROXY` to log
-  visitors' addresses from `X-Forwarded-For`.
+  `docker compose logs`. Set `LOG_REQUESTS=false` to turn it off. Behind a reverse proxy, set
+  `TRUST_PROXY` to log visitors' addresses from `X-Forwarded-For`.
+- Set `LOG_FILE` to also keep the log in a file. Docker Compose mounts a `logs-data` volume at
+  `/app/logs` for it (new `LOGS_VOLUME` setting). The server reopens the file on `SIGHUP`, for
+  logrotate.
 
 ### Fixed
 

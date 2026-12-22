@@ -82,6 +82,34 @@ without going through the proxy, or a client that bypasses it can choose the log
 Published init files are under `/config/`. They are public and are served with
 `Access-Control-Allow-Origin: *` so that Terria maps on other sites can load them.
 
+## Log file
+
+The server logs each request, its startup and server errors to standard output, which
+`docker compose logs app` shows. To also keep the log in a file, set `LOG_FILE`. Docker Compose
+mounts the `logs-data` volume at `/app/logs`, so in `.env`:
+
+```sh
+LOG_FILE=/app/logs/app.log
+```
+
+To use a folder on the host instead, mount it at `/app/logs` in a `docker-compose.override.yml`,
+and make it writable by the container's `node` user (uid 1000):
+
+```yaml
+services:
+  app:
+    volumes:
+      - /var/log/terriajs-init-manager:/app/logs
+```
+
+If the server can't open the file, it stops at startup with the reason, rather than running
+without it.
+
+The file grows until rotated. The server reopens it on `SIGHUP`, so logrotate can move it aside and
+signal the container, e.g. with
+`postrotate docker compose -f /path/to/docker-compose.yml kill -s HUP app`. Alternatively use
+logrotate's `copytruncate`, which needs no signal.
+
 ## Upgrading
 
 1. Read the [changelog](../changelog.md) for the versions between yours and the new one.

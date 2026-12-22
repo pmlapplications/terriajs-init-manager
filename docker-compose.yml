@@ -38,11 +38,17 @@ services:
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-terria}:${POSTGRES_PASSWORD:-terria}@db:5432/${POSTGRES_DB:-terria}
       PORT: 3000
+      LOG_REQUESTS: ${LOG_REQUESTS:-true}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      # Empty: log to standard output only. e.g. /app/logs/app.log to also keep it in logs-data.
+      LOG_FILE: ${LOG_FILE:-}
     ports:
       - "${APP_PORT:-3000}:3000"
     volumes:
       # Published and test init files, served at /config.
       - config-data:/app/config
+      # The log file, when LOG_FILE is under /app/logs.
+      - logs-data:/app/logs
     networks:
       - default
       - db
@@ -60,3 +66,5 @@ volumes:
     name: ${DB_VOLUME:-terriajs-init-manager-db}
   config-data:
     name: ${CONFIG_VOLUME:-terriajs-init-manager-config}
+  logs-data:
+    name: ${LOGS_VOLUME:-terriajs-init-manager-logs}

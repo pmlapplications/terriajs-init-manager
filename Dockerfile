@@ -26,8 +26,9 @@ RUN npm ci --omit=dev && npm cache clean --force
 COPY server ./server
 COPY --from=build /app/dist ./dist
 COPY --from=docs /app/docs/_build/html ./docs-html
-# Init files written from the editor; served at /config. Mount a volume here to keep them.
-RUN mkdir config && chown node:node config
+# Init files written from the editor, served at /config, and the log file if LOG_FILE
+# points under logs/. Mount volumes here to keep them.
+RUN mkdir config logs && chown node:node config logs
 USER node
 EXPOSE 3000
 CMD ["node", "server/index.ts"]

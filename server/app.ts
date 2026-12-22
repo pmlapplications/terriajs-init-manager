@@ -58,6 +58,7 @@ import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { PG_CHECK_VIOLATION, PG_RAISE_EXCEPTION, PG_UNIQUE_VIOLATION, pgErrorCode, pool } from "./db.ts";
 import { clientAddress, parseTrustProxy } from "./client-address.ts";
 import { ApiError } from "./errors.ts";
+import { log } from "./log.ts";
 import { SESSION_HOURS, createUser, deleteUser, listUsers, login, logout, parseNewUser, sessionUser, type User } from "./users.ts";
 import { bulkUpdateConfigs, createConfig, deleteConfig, getConfig, listConfigs, listMembers, listMemberTypes, updateConfig, type MemberKind } from "./members.ts";
 import {
@@ -109,17 +110,15 @@ function remoteAddress(c: Context): string {
   return clientAddress(socket, c.req.header("x-forwarded-for"), trustedProxies);
 }
 
-// One line per request: time, client address, method, path with query, status,
-// duration. No other headers and no bodies, so no cookies or passwords.
-// LOG_REQUESTS=false turns it off.
+// One line per request (server/log.ts adds the time): client address, method,
+// path with query, status, duration. No other headers and no bodies, so no
+// cookies or passwords. LOG_REQUESTS=false turns it off.
 if (process.env.LOG_REQUESTS !== "false") {
   app.use(async (c, next) => {
     const start = performance.now();
     await next();
     const { pathname, search } = new URL(c.req.url);
-    console.log(
-      `${new Date().toISOString()} ${remoteAddress(c)} ${c.req.method} ${pathname}${search} ${c.res.status} ${Math.round(performance.now() - start)}ms`,
-    );
+    log.info(`${remoteAddress(c)} ${c.req.method} ${pathname}${search} ${c.res.status} ${Math.round(performance.now() - start)}ms`);
   });
 }
 
@@ -264,7 +263,7 @@ app.onError((e, c) => {
   }
   // Check constraints, and triggers such as the group cycle check.
   if (code === PG_CHECK_VIOLATION || code === PG_RAISE_EXCEPTION) return c.json({ error: e.message }, 400);
-  console.error(e);
+  log.error(e);
   return c.json({ error: "Internal server error" }, 500);
 });
 
