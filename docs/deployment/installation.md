@@ -67,6 +67,18 @@ only needs to forward all paths to it. Serve it over HTTPS: the session cookie i
 in production. If you must serve production over plain HTTP to a host other than `localhost`, set
 `COOKIE_SECURE=false`.
 
+The request log shows the address each request came from, which behind a proxy is the proxy's.
+To log visitors' addresses instead, have the proxy append to `X-Forwarded-For` and set
+`TRUST_PROXY` to the number of proxies in front of the app, usually `true` (one). With nginx:
+
+```nginx
+proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+```
+
+Clients can send their own `X-Forwarded-For`, so the server only believes the entries your
+proxies added: with `TRUST_PROXY=1`, the last one. Set it only when the app can't be reached
+without going through the proxy, or a client that bypasses it can choose the logged address.
+
 Published init files are under `/config/`. They are public and are served with
 `Access-Control-Allow-Origin: *` so that Terria maps on other sites can load them.
 

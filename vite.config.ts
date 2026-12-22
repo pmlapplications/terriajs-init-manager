@@ -61,6 +61,7 @@ export default defineConfig({
             DATABASE_URL: testDatabaseUrl,
             CONFIG_DIR: join(tmpdir(), `tlm-test-config-${process.pid}`),
             NODE_ENV: 'test',
+            LOG_REQUESTS: 'false',
           },
           testTimeout: 20000,
           hookTimeout: 60000,

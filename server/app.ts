@@ -51,10 +51,12 @@
 
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { getConnInfo } from "@hono/node-server/conninfo";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { Hono, type Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { PG_CHECK_VIOLATION, PG_RAISE_EXCEPTION, PG_UNIQUE_VIOLATION, pgErrorCode, pool } from "./db.ts";
+import { clientAddress, parseTrustProxy } from "./client-address.ts";
 import { ApiError } from "./errors.ts";
 import { SESSION_HOURS, createUser, deleteUser, listUsers, login, logout, parseNewUser, sessionUser, type User } from "./users.ts";
 import { bulkUpdateConfigs, createConfig, deleteConfig, getConfig, listConfigs, listMembers, listMemberTypes, updateConfig, type MemberKind } from "./members.ts";
@@ -91,6 +93,34 @@ async function jsonBody(c: Context): Promise<unknown> {
   } catch {
     throw new ApiError(400, "Request body must be JSON");
   }
+}
+
+// Reverse proxies in front of the server, whose X-Forwarded-For we believe.
+const trustedProxies = parseTrustProxy(process.env.TRUST_PROXY);
+
+/** The client's address (server/client-address.ts), or "-" for in-process requests, which have no socket. */
+function remoteAddress(c: Context): string {
+  let socket: string | undefined;
+  try {
+    socket = getConnInfo(c).remote.address;
+  } catch {
+    // No socket.
+  }
+  return clientAddress(socket, c.req.header("x-forwarded-for"), trustedProxies);
+}
+
+// One line per request: time, client address, method, path with query, status,
+// duration. No other headers and no bodies, so no cookies or passwords.
+// LOG_REQUESTS=false turns it off.
+if (process.env.LOG_REQUESTS !== "false") {
+  app.use(async (c, next) => {
+    const start = performance.now();
+    await next();
+    const { pathname, search } = new URL(c.req.url);
+    console.log(
+      `${new Date().toISOString()} ${remoteAddress(c)} ${c.req.method} ${pathname}${search} ${c.res.status} ${Math.round(performance.now() - start)}ms`,
+    );
+  });
 }
 
 app.get("/api/health", async (c) => {
