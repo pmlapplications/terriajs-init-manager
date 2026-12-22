@@ -50,7 +50,7 @@
 //   GET    /docs/...                    the built documentation (DOCS_DIR, from `npm run docs`); public
 
 import { existsSync } from "node:fs";
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { Hono, type Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
@@ -241,6 +241,10 @@ app.onError((e, c) => {
 // The frontend itself is public; it shows the login form until /api/auth/me
 // succeeds, and all data comes from the API above.
 if (process.env.NODE_ENV === "production") {
-  app.use("/*", serveStatic({ root: "./dist" }));
-  app.get("*", serveStatic({ path: "./dist/index.html" }));
+  const dist = process.env.DIST_DIR ?? "dist";
+  app.use("/*", serveStatic({ root: dist }));
+  // Any other path loads the app, which routes on the URL hash. Unknown /api
+  // paths fall through to notFound instead, so they get a JSON 404, not the page.
+  const page = serveStatic({ path: join(dist, "index.html") });
+  app.get("*", (c, next) => (c.req.path.startsWith("/api/") ? next() : page(c, next)));
 }

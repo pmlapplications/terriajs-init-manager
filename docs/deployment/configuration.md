@@ -9,7 +9,8 @@ them from a `.env` file in the repository root; copy `.env.example` to start one
 |---|---|---|
 | `DATABASE_URL` | `postgres://terria:terria@localhost:5432/terria` | PostgreSQL connection string. The tables are in the `terria` schema. In Docker Compose it is set to the `db` container. |
 | `PORT` | `3000` | Port the server listens on. |
-| `NODE_ENV` | | `production` serves the built frontend from `dist/` and makes the session cookie `Secure`. |
+| `NODE_ENV` | | `production` serves the built frontend from `DIST_DIR` and makes the session cookie `Secure`. |
+| `DIST_DIR` | `dist` | The built frontend (`npm run build`), served in production. Relative paths are from the working directory. |
 | `CONFIG_DIR` | `config` | Folder that published and test init files are written to, served at `/config`. Relative paths are from the working directory. In Docker Compose it is the `config-data` volume at `/app/config`. |
 | `DOCS_DIR` | `docs/_build/html` | The built documentation, served at `/docs/` and shown on the app's **Docs** page. The Docker image builds the docs and sets this. |
 | `COOKIE_SECURE` | `true` in production | Set `false` only when serving production over plain HTTP to a host other than `localhost`. |

@@ -31,6 +31,11 @@ All notable changes to TerriaJS Init Manager. The format follows
 ### Changed
 
 - Published init files can no longer be deleted; unpublish them first.
+- The folder the built frontend is served from can be set with `DIST_DIR`.
+
+### Fixed
+
+- In production, unknown `/api/` paths return a JSON 404 instead of the app's `index.html`.
 
 ## [0.1.0] - 2026-10-09
 
